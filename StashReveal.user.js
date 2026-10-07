@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stash Reveal in Finder (Clean)
 // @namespace    http://tampermonkey.net/
-// @version      1.5
+// @version      1.6
 // @description  Adds a "Reveal in Finder" button to file paths in Stash (No Duplicates)
 // @author       SpeckOfTheCosmos
 // @include      http://localhost:9999/*
@@ -10,6 +10,9 @@
 
 (function() {
     'use strict';
+
+    // Must match remote_path_prefix in StashReveal.applescript (what Stash sees)
+    const REMOTE_PREFIX = '/data/';
 
     function addRevealButton() {
         // Broad search to ensure we find the path
@@ -29,16 +32,19 @@
              
              // 3. Strict validation to ensure it's a file path
              if (!pathText || pathText.length < 5 || pathText.includes('\n')) return;
-             if (!pathText.startsWith('/') && !pathText.startsWith('file://')) return;
 
-             // 4. Mark as processed
-             pathEl.dataset.stashRevealProcessed = 'true';
-
-             // 5. Clean Path
+             // 4. Clean Path
              let cleanPath = pathText;
              if (cleanPath.startsWith('file://')) {
                  cleanPath = cleanPath.replace('file://', '');
              }
+
+             // 5. Only paths under the server's library root. A bare leading '/'
+             //    also matches counters like '/ 135', which the app then rejects.
+             if (!cleanPath.startsWith(REMOTE_PREFIX)) return;
+
+             // Mark as processed
+             pathEl.dataset.stashRevealProcessed = 'true';
 
              // 6. Create Button
              const btn = document.createElement('a');

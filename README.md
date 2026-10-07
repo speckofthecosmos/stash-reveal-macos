@@ -58,8 +58,9 @@ Since this requires an AppleScript application to handle the custom URL protocol
 2.  Create a new script.
 3.  Copy the content of `StashReveal.user.js`.
 4.  Paste it into Tampermonkey.
-5.  Update the `@match` URL to point to your Stash instance (e.g., `http://192.168.1.100:9999/*`).
-6.  Save.
+5.  Update the `@include` URL to point to your Stash instance (e.g., `http://192.168.1.100:9999/*`).
+6.  Set `REMOTE_PREFIX` near the top of the script to the same value as `remote_path_prefix` in the AppleScript, with a trailing slash (e.g., `/data/`). The button only appears on paths that start with it.
+7.  Save.
 
 ## Usage
 
@@ -73,7 +74,7 @@ Since this requires an AppleScript application to handle the custom URL protocol
 *   **"There is no application set to open the URL stashreveal://..."**: 
     *   Move the App out of Applications and back in to force macOS to re-scan the `Info.plist`.
 *   **"Path does not match remote prefix"**:
-    *   Check your `remote_path_prefix` in the AppleScript.
+    *   Check your `remote_path_prefix` in the AppleScript, and that `REMOTE_PREFIX` in the userscript matches it.
 *   **Automation Permission Denied**:
     *   Go to **System Settings > Privacy & Security > Automation**. Ensure `StashReveal` is checked under "Finder".
 
