@@ -34,9 +34,15 @@ on open location this_url
 
 	try
 		set is_signal to false
+		set is_drag to false
 		set raw_path to ""
 		
-		if this_url starts with "stashreveal://signal/" then
+		if this_url starts with "stashreveal://drag/" then
+			-- Drag tile: a floating tile holding the real file (Speck, 2026-12-18)
+			set is_drag to true
+			set prefix_length to length of "stashreveal://drag/"
+			set raw_path to text (prefix_length + 1) through -1 of this_url
+		else if this_url starts with "stashreveal://signal/" then
 			set is_signal to true
 			set prefix_length to length of "stashreveal://signal/"
 			set raw_path to text (prefix_length + 1) through -1 of this_url
@@ -56,7 +62,9 @@ on open location this_url
 			return
 		end if
 		
-		if is_signal then
+		if is_drag then
+			do shell script "$HOME/.local/bin/drag-tile " & quoted form of local_path & " >/dev/null 2>&1 &"
+		else if is_signal then
 			-- Compress for Signal and copy to clipboard
 			do shell script "$HOME/.local/bin/stash-signal-compress " & quoted form of local_path & " >/dev/null 2>&1 &"
 		else
