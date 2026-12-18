@@ -7,10 +7,20 @@ on open location this_url
 	set local_mount_prefix to "/Users/speck/Mounts/NSecure"
 	-- END CONFIGURATION
 	
-	-- Marker preview for Signal: stashreveal://signal-marker/<sceneId>/<markerId>.
+	-- Marker preview for Signal: stashreveal://signal-marker/<sceneId>/<markerId>,
+	-- or into a drag tile: stashreveal://drag-marker/<sceneId>/<markerId> (2026-12-18).
 	-- The script downloads the preview from Stash itself, so no mount is needed.
+	set marker_prefix to ""
+	set marker_flag to ""
 	if this_url starts with "stashreveal://signal-marker/" then
-		set id_part to text ((length of "stashreveal://signal-marker/") + 1) through -1 of this_url
+		set marker_prefix to "stashreveal://signal-marker/"
+		set marker_flag to "--marker"
+	else if this_url starts with "stashreveal://drag-marker/" then
+		set marker_prefix to "stashreveal://drag-marker/"
+		set marker_flag to "--marker-drag"
+	end if
+	if marker_prefix is not "" then
+		set id_part to text ((length of marker_prefix) + 1) through -1 of this_url
 		set AppleScript's text item delimiters to "/"
 		set id_items to text items of id_part
 		set AppleScript's text item delimiters to ""
@@ -28,7 +38,7 @@ on open location this_url
 			display dialog "Invalid marker link." buttons {"OK"} default button "OK"
 			return
 		end if
-		do shell script "$HOME/.local/bin/stash-signal-compress --marker " & quoted form of (item 1 of id_items) & " " & quoted form of (item 2 of id_items) & " >/dev/null 2>&1 &"
+		do shell script "$HOME/.local/bin/stash-signal-compress " & marker_flag & " " & quoted form of (item 1 of id_items) & " " & quoted form of (item 2 of id_items) & " >/dev/null 2>&1 &"
 		return
 	end if
 
